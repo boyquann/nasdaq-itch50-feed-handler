@@ -153,11 +153,11 @@ expect_fail "input: missing file"  'no such file'  does_not_exist.bin 10
 echo "== framing and truncation =="
 # ---------------------------------------------------------------------------
 expect_fail "empty input"                   'wrote 0 messages'          t_empty.bin        10
-expect_fail "truncated prefix at offset 0"  'truncated prefix.* 0$'     t_half_prefix.bin  10
-expect_fail "truncated body at offset 0"    'message truncated.* 0$'    t_short_body.bin   10
+expect_fail "truncated prefix at offset 0"  'truncated length prefix at offset 0$'                    t_half_prefix.bin  10
+expect_fail "truncated body at offset 0"    'truncated message at offset 0: need 12 bytes, have 1$'   t_short_body.bin   10
 expect_fail "zero-length message"           'zero'                      t_zero_len.bin     10
-expect_fail "truncated prefix at offset 14" 'truncated prefix.* 14$'    t_half_second.bin  10
-expect_fail "truncated body at offset 14"   'message truncated.* 14$'   t_trunc_second.bin 10
+expect_fail "truncated prefix at offset 14" 'truncated length prefix at offset 14$'                   t_half_second.bin  10
+expect_fail "truncated body at offset 14"   'truncated message at offset 14: need 39 bytes, have 5$'  t_trunc_second.bin 10
 expect_fail "short input (1 of 10)"         'wrote 1 messages'          t_good_one.bin     10
 
 # ---------------------------------------------------------------------------
@@ -210,7 +210,7 @@ if [ -n "$DATA" ]; then
     # -----------------------------------------------------------------------
     head -c 13 "$DATA" > t_real_cut.bin
     check_size t_real_cut.bin 13
-    expect_fail "real first message, 1 byte short" 'message truncated.* 0$' t_real_cut.bin 10
+    expect_fail "real first message, 1 byte short" 'truncated message at offset 0: need 12 bytes, have 11$' t_real_cut.bin 10
 
     rm -f out.bin
     if expect_ok "re-cut matches committed fixture" "$DATA" "$COUNT"; then
