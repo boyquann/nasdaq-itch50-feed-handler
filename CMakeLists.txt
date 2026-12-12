@@ -14,10 +14,6 @@ add_compile_options(
 	-Werror
 )
 
-add_compile_definitions(
-	_DEFAULT_SOURCE
-)
-
 add_library(
 	itch
 	STATIC
@@ -26,13 +22,16 @@ add_library(
 	src/mold.c src/pub.c src/source.c
 )
 
-add_test(NAME itch_cut_synthetic
-	COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut>
-)
 target_include_directories(
 	itch
 	PUBLIC
 	include
+)
+
+target_compile_definitions(
+	itch 
+	PUBLIC 
+	_DEFAULT_SOURCE
 )
 
 add_executable(
@@ -67,6 +66,9 @@ target_link_libraries(
 	PRIVATE
 	itch
 )
+
+add_test(NAME itch_cut_synthetic
+	COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut>)
 
 add_executable(
 	itch_pipe
