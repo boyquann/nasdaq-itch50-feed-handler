@@ -3,14 +3,14 @@ project(itch LANGUAGES C)
 
 enable_testing()
 
-set(CMAKE_C_STANDARD 17)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_C_STANDARD 17) # use C17
+set(CMAKE_C_STANDARD_REQUIRED ON) # if C17 can't be used, stop and don't fall back silently
+set(CMAKE_C_EXTENSIONS OFF) # strict ISO C17, no GNU extensions.
 
 add_compile_options(
 	-Wall -Wextra -Wpedantic
 	-Wconversion -Wsign-conversion
-	-Wshadow -Wcast-align
+	-Wshadow -Wcast-align=strict
 	-Werror
 )
 
@@ -32,6 +32,12 @@ target_compile_definitions(
 	itch 
 	PUBLIC 
 	_DEFAULT_SOURCE
+)
+
+target_compile_features(
+	itch 
+	PUBLIC 
+	c_std_17
 )
 
 add_executable(
