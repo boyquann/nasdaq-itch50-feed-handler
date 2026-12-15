@@ -10,9 +10,15 @@ set(CMAKE_C_EXTENSIONS OFF) # strict ISO C17, no GNU extensions.
 add_compile_options(
 	-Wall -Wextra -Wpedantic
 	-Wconversion -Wsign-conversion
-	-Wshadow -Wcast-align=strict
+	-Wshadow
 	-Werror
 )
+
+if (CMAKE_C_COMPILER_ID STREQUAL "GNU")
+	add_compile_options(-Wcast-align=strict)
+else()
+	add_compile_options(-Wcast-align)
+endif()
 
 add_library(
 	itch
