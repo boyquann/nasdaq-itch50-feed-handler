@@ -25,7 +25,7 @@ add_library(
 	STATIC
 	src/book.c src/framer.c src/hist.c src/pool.c 
 	src/rtx.c src/sub.c src/decode.c src/hash.c
-	src/mold.c src/pub.c src/source.c
+	src/mold.c src/pub.c src/source.c src/msg.c
 )
 
 target_include_directories(
@@ -137,4 +137,19 @@ target_link_libraries(
 add_test(
 	NAME byteorder
 	COMMAND test_byteorder
+)
+
+add_executable(
+	test_msg
+	tests/unit/test_msg.c
+)
+
+target_link_libraries(
+	test_msg
+	PRIVATE
+	itch
+)
+
+add_test(NAME itch_msg_len
+	COMMAND test_msg
 )
