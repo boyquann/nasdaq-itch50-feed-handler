@@ -8,11 +8,12 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         compiler: [gcc, clang]
         preset: [debug, release]
+      fail-fast: false
     env:
         CC: ${{ matrix.compiler }}
     steps:
@@ -22,7 +23,12 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gcc clang 
+          sudo apt-get install -y cmake ninja-build gcc clang
+
+      -name: Show tool versions
+        run: |
+          ${{ matrix.compiler }} --version
+          cmake --version
 
       - name: CMake configurations
         run: |
@@ -31,6 +37,10 @@ jobs:
       - name: Build
         run: |
            cmake --build build/${{ matrix.preset }}
+
+      -name: Test
+        run: |
+          ctest --preset ${{ matrix.preset }}
 
 
 
