@@ -9,7 +9,7 @@ static void check(const char *name, uint8_t got, uint8_t want)
 	if (got == want) {
 		printf("PASS %-14s got %" PRIu8 "\n", name, got);
 	} else {
-		printf("FAIL %-14s got %" PRIu8 "want %" PRIu8 "\n", name, got, want);
+		printf("FAIL %-14s got %" PRIu8 " want %" PRIu8 "\n", name, got, want);
 		failures++;
 	}
 }
@@ -43,6 +43,15 @@ int main(void)
 	check("len unknown 0x00", itch_msg_len[0x00], 0);
 	check("len unknown 'Z'",  itch_msg_len['Z'],  0);
 	check("len unknown 0xFF", itch_msg_len[0xFF], 0);
+
+	int known = 0;
+
+	for (int i = 0; i < 256; i++) {
+		if (itch_msg_len[i] != 0) {
+			known++;
+		}
+	}
+	check("Known types", (uint8_t)known, 23);
 
 	return failures ? 1 : 0;
 }
