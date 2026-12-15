@@ -76,6 +76,15 @@ target_link_libraries(
 add_test(NAME itch_cut_synthetic
 	COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut>)
 
+set(PSX_DATA ${CMAKE_SOURCE_DIR}/data/20191230.PSX_ITCH_50)
+if (EXISTS ${PSX_DATA})
+	add_test(NAME itch_cut_realdata 
+		COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut> 
+		${PSX_DATA} ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin 200000)
+	set_tests_properties(itch_cut_realdata PROPERTIES LABELS "data" TIMEOUT 300)
+endif()
+
+
 add_executable(
 	itch_pipe
 	apps/itch_pipe.c
