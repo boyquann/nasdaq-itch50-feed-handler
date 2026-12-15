@@ -9,9 +9,9 @@ static int failures = 0;
 static void check(const char *name, uint64_t got, uint64_t want)
 {
 	if (got == want) {
-		printf("PASS %-14s got %" PRIu64 " (0x%" PRIx64 ")\n", name, got, got);
+		printf("PASS %-24s got %" PRIu64 " (0x%" PRIx64 ")\n", name, got, got);
 	} else {
-		printf("FAIL %-10s got %" PRIu64 "(0x: %" PRIx64 "), want %" PRIu64 "(0x: %" PRIx64 ")\n", name, got, got, want, want);
+		printf("FAIL %-24s got %" PRIu64 "(0x: %" PRIx64 "), want %" PRIu64 "(0x: %" PRIx64 ")\n", name, got, got, want, want);
 		failures++;
 	}
 }
@@ -48,13 +48,13 @@ int main(void)
 	memcpy(&raw_32, e, sizeof(raw_32));
 	printf("raw_32 BEFORE be32toh: %u (0x%04x)\n", (unsigned)raw_32, (unsigned)raw_32);
 
-	uint64_t raw_48;
+	uint64_t raw_48 = 0;
 	memcpy(&raw_48, k, 6);
-	printf("raw_48 BEFORE to host-order: %" PRIu64 "(0x%04lx)\n", raw_48, raw_48);
+	printf("raw_48 BEFORE to host-order: %" PRIu64 "(0x%04" PRIx64")\n", raw_48, raw_48);
 
 	uint64_t raw_64;
 	memcpy(&raw_64, h, sizeof(raw_64));
-	printf("raw_64 BEFORE be64toh: %" PRIu64 "(0x%04lx)\n", raw_64, raw_64);
+	printf("raw_64 BEFORE be64toh: %" PRIu64 "(0x%04" PRIx64")\n", raw_64, raw_64);
 	
 	/* check the known inputs */
 	check("00 27", load_be16(a), 39);
@@ -75,7 +75,7 @@ int main(void)
 	check("FF FF FF FF FF FF", load_be48(m), 0xFFFFFFFFFFFF);
 
 	/* An odd address. _Alignas(64) makes buf start with a multiple 
-	  of 16, so buf + 55 is guaranteed to be odd. */
+	  of 64, so buf + 55 is guaranteed to be odd. */
 	_Alignas(64) uint8_t buf[64] = {0};
 	buf[55] = 0x01;
 	buf[56] = 0x02;
@@ -91,10 +91,10 @@ int main(void)
 		failures++;
 	}
 
-	check("offset 55", load_be16(buf + 55), 258);
-	check("offset 55", load_be32(buf + 55), 16909060);
-	check("offset 55", load_be48(buf + 55), 1108152157446);
-	check("offset 55", load_be64(buf + 55), 0x0102030405060708);
+	check("be16 offset 55", load_be16(buf + 55), 0x0102);
+	check("be32 offset 55", load_be32(buf + 55), 0x01020304);
+	check("be48 offset 55", load_be48(buf + 55), 0x010203040506);
+	check("be64 offset 55", load_be64(buf + 55), 0x0102030405060708);
 
 #ifdef SHOW_BAD_CAST
 	/* Deliberately wrong: pretend a uint16_t lives at an odd address */
