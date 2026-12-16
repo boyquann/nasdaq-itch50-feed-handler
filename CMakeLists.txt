@@ -153,3 +153,19 @@ target_link_libraries(
 add_test(NAME itch_msg_len
 	COMMAND test_msg
 )
+
+add_executable(
+	test_framer
+	tests/unit/test_framer.c
+)
+
+target_link_libraries(
+	test_framer
+	PRIVATE
+	itch
+)
+
+add_test(
+	NAME test_itch_framer
+	COMMAND test_framer
+)
