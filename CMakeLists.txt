@@ -166,6 +166,22 @@ target_link_libraries(
 )
 
 add_test(
-	NAME test_itch_framer
+	NAME framer
 	COMMAND test_framer
+)
+
+add_executable(
+	test_decode
+	tests/unit/test_decode.c
+)
+
+target_link_libraries(
+	test_decode
+	PRIVATE
+	itch
+)
+
+add_test(
+	NAME decoder
+	COMMAND test_decode
 )
