@@ -4,7 +4,36 @@
 #include "itch/byteorder.h"
 #include <stdint.h>
 
-/* All accessors take `msg` pointing at the message's type byte (offset 0),
+/* Dispatch */
+
+/* Handler: one of the PROGRAM's functions, called for one kind of message.
+   ctx: the program's own data, passed through.
+   msg: the message, pointing at its type byte. */
+typedef void (*itch_msg_fn)(void *ctx, const uint8_t *msg);
+
+/* The routing table: one slot per kind of message.
+   The program fills in the slots it needs. NULL is skipped. */
+struct itch_handlers {
+    void *ctx; /* the program's own data, passed to every handler */
+    itch_msg_fn on_any; /* called first, for EVERY message */
+    itch_msg_fn on_system; /* 'S' */
+    itch_msg_fn on_directory; /* 'R' */
+    itch_msg_fn on_add; /* 'A' and 'F' */
+    itch_msg_fn on_exec; /* 'E' */
+    itch_msg_fn on_exec_price; /* 'C' */
+    itch_msg_fn on_cancel; /* 'X' */
+    itch_msg_fn on_delete; /* 'D' */
+    itch_msg_fn on_replace; /* 'U' */
+    itch_msg_fn on_other; /* every other known type */
+};
+
+/* Route one message to the program's handlers.
+   Precondition: msg came from itch_frame_next() with status ITCH_FRAME_MSG. */
+void itch_dispatch(const struct itch_handlers *h, const uint8_t *msg);
+
+/* Accessors */
+
+/* All accessors take `msg` pointing at the message's type byte,
    as returned by itch_frame_next() with status ITCH_FRAME_MSG.
    Offsets are from the Nasdaq TotalView-ITCH 5.0 specification. */
 
