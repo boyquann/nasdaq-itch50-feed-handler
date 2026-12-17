@@ -185,3 +185,19 @@ add_test(
 	NAME decoder
 	COMMAND test_decode
 )
+
+add_executable(
+	test_dispatch
+	tests/unit/test_dispatch.c
+)
+
+target_link_libraries(
+	test_dispatch
+	PRIVATE
+	itch
+)
+
+add_test(
+	NAME dispatch
+	COMMAND test_dispatch
+)
