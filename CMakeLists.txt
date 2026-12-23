@@ -201,3 +201,19 @@ add_test(
 	NAME dispatch
 	COMMAND test_dispatch
 )
+
+add_executable(
+	test_source
+	tests/unit/test_source.c
+)
+
+target_link_libraries(
+	test_source
+	PRIVATE
+	itch
+)
+
+add_test(
+	NAME source
+	COMMAND test_source ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
+)
