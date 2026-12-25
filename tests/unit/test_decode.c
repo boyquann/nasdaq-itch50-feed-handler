@@ -30,6 +30,7 @@ static void check_true(const char *name, bool cond)
 
 int main(void)
 {
+	/* A: Add Event */
 	const uint8_t add[36] = {
 		'A',                                        /* 0 type */
         	0x00, 0x0D,                                 /* 1-2 locate = 13 */
@@ -113,6 +114,22 @@ int main(void)
     	check_num("X size", sizeof(cancel),itch_msg_len['X']);
     	check_num("D size", sizeof(del), itch_msg_len['D']);
     	check_num("U size", sizeof(repl), itch_msg_len['U']);
+
+	/* R: Stock Directory, locate number 13, "AAPL    ", market category 'Q'.
+   	Bytes 20 - 38 are left out, so they are set to zero. */
+	const uint8_t dir_msg[39] = {
+		'R',
+		0x00, 0x0D, /* locate number: 13*/
+		0x00, 0x00, /* tracking number */
+		0x0a, 0x11, 0xea, 0x0e, 0x8c, 0x43, /* timestamp */
+		'A', 'A', 'P', 'L', ' ', ' ', ' ', ' ', /* stock at offset 11 */
+		'Q', /* market category */
+	};
+
+	check_num("R size", sizeof(dir_msg), itch_msg_len['R']);
+	check_num("R locate", itch_hdr_locate(dir_msg), 13);
+	check_true("R stock bytes", memcmp(itch_dir_stock(dir_msg), "AAPL    ", 8) == 0);
+	check_true("R stock points into msg", itch_dir_stock(dir_msg) == dir_msg + 11);
 
     	return failures ? 1 : 0;
 }

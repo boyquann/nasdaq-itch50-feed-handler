@@ -170,4 +170,10 @@ static inline uint32_t itch_replace_price(const uint8_t *msg)
 	return load_be32(msg + 31); 
 }
 
+/* 'R':  Stock Directory (39 bytes) */
+static inline const uint8_t *itch_dir_stock(const uint8_t *msg)
+{
+	return msg + 11;
+}
+
 #endif /* ITCH_DECODE_H */
