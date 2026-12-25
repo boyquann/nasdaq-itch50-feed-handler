@@ -131,5 +131,16 @@ int main(void)
 	check_true("R stock bytes", memcmp(itch_dir_stock(dir_msg), "AAPL    ", 8) == 0);
 	check_true("R stock points into msg", itch_dir_stock(dir_msg) == dir_msg + 11);
 
+	const uint8_t sys_msg[12] = {
+		'S',
+		0x00, 0x00, /* locate */
+		0x00, 0x00, /* tracking number */
+		0x0a, 0x11, 0xea, 0x0e, 0x8c, 0x43, /* timestamp */
+		'O', /* event code at offset 11 */
+	};
+
+	check_num("S size", itch_msg_len['S'], sizeof(sys_msg));
+	check_num("S event code", itch_sys_event(sys_msg), 'O');
+
     	return failures ? 1 : 0;
 }

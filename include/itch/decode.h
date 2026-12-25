@@ -176,4 +176,10 @@ static inline const uint8_t *itch_dir_stock(const uint8_t *msg)
 	return msg + 11;
 }
 
+/* System Message Event Code */
+static inline uint8_t itch_sys_event(const uint8_t *msg)
+{
+	return msg[11];
+}
+
 #endif /* ITCH_DECODE_H */
