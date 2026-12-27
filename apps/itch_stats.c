@@ -15,7 +15,13 @@
 #define ITCH_LOCATES 65536u
 #define TICKER_LEN 8u
 #define SECONDS_PER_DAY 86400u
-#define NS_PER_SECOND 10000000000u
+#define NS_PER_SECOND 1000000000u
+#define TOP_STOCKS_NUM 20u
+
+struct rank {
+	uint32_t locate;
+	uint64_t count;
+};
 
 struct stats {
 	uint64_t by_type[256]; /* count of message per type byte */
@@ -82,6 +88,175 @@ static uint64_t total_msgs(const struct stats *st)
 	}
 
 	return count;
+}
+
+static const char spec_stages[] = "OSQMEC"; /* System Event codes, in day order */
+
+/* ns since midnight converted to hh:mm:ss.nnnnnnnnn */
+static void print_time(FILE *out, uint64_t ns)
+{
+	uint64_t sec = ns / NS_PER_SECOND;
+
+	fprintf(out, "%02" PRIu64 ":%02" PRIu64 ":%02" PRIu64 ".%09" PRIu64,
+            sec / 3600, sec / 60 % 60, sec % 60, ns % NS_PER_SECOND);
+
+}
+
+static void print_stage(FILE *out, const struct stats *st, uint8_t code)
+{
+	uint64_t n = st->stage_count[code];
+
+	if (n == 0) {
+		fprintf(out, "stage %c missing\n", code);
+		return;
+	}
+
+	fprintf(out, "stage %c ", code);
+    	print_time(out, st->stage_ts[code]);
+    	fprintf(out, " count %" PRIu64 "%s\n", n, n == 1 ? "" : " (expected 1)");
+}
+
+/* Busiest stocks first (biggest to smallest). Equal message counts keep the lower locate first.
+   Locate 0 is skipped as it carries system-wide messages. Returns how many were filled. */
+static size_t top_stocks(const struct stats *st, struct rank out[TOP_STOCKS_NUM])
+{
+        size_t stock_count = 0;
+
+        for (uint32_t loc = 1; loc < ITCH_LOCATES; loc++) {
+                uint64_t count = st->by_locate[loc];
+
+                if (count == 0) {
+                        continue;
+                }
+
+                if ( stock_count == TOP_STOCKS_NUM && count <= out[TOP_STOCKS_NUM - 1].count) {
+                        continue;
+                }
+
+                size_t idx = (stock_count < TOP_STOCKS_NUM) ? stock_count++ : TOP_STOCKS_NUM - 1;
+                while (idx > 0  && out[idx - 1].count < count) {
+                        out[idx] = out[idx - 1];
+                        idx--;
+                }
+
+                out[idx].locate = loc;
+                out[idx].count = count;
+        }
+
+        return stock_count;
+}
+
+/* Length of the ticker without its trailing space padding. */
+static int ticker_len(const uint8_t *name)
+{
+        int len = (int)TICKER_LEN;
+
+        while (len > 0 && name[len - 1] == ' ') {
+                len--;
+        }
+
+        return len;
+}
+
+
+static void print_top(FILE *out, const struct stats *st)
+{
+        struct rank top[TOP_STOCKS_NUM];
+        size_t stock_count = top_stocks(st, top);
+
+        fprintf(out, "\n# top %u stocks by messages\n", TOP_STOCKS_NUM);
+        fprintf(out, "system_wide %" PRIu64 "\n", st->by_locate[0]);
+
+        for (size_t i = 0; i < stock_count; i++) {
+                const uint8_t *nm = st->name[top[i].locate];
+
+                fprintf(out, "%2zu ", i + 1);
+
+                if (nm[0] == 0) { /* a stock name that starts with a zero byte doesn't exist so the 0 must have been from calloc() */
+                        fprintf(out, "%-8s", "-");
+                } else {
+                        fprintf(out, "%-8.*s", ticker_len(nm), (const char *)nm);
+                        fprintf(out, " %" PRIu64 " locate %" PRIu32 "\n", top[i].count, top[i].locate);
+                }
+        }
+}
+
+static void print_report(FILE *out, const struct stats *st)
+{
+	fputs("# messages by type\n", out);
+	for (size_t i = 0; i < 256; i++) {
+		if(st->by_type[i] != 0) {
+			fprintf(out, "type %c %" PRIu64 "\n", (int)i, st->by_type[i]);
+		}
+	}
+	fprintf(out, "total %" PRIu64 "\n", total_msgs(st));
+	fprintf(out, "unknown %" PRIu64 "\n", st->unknown);
+	fprintf(out, "bad_len %" PRIu64 "\n", st->bad_len);
+	fprintf(out, "ts_out_of_range %" PRIu64 "\n", st->ts_out_of_range);
+
+	fputs("\n# system events\n", out);
+	for (size_t i = 0; i < sizeof(spec_stages) - 1; i++) {
+		print_stage(out, st, (uint8_t)spec_stages[i]);
+	}
+
+	for (size_t code = 0; code < 256; code++) {
+		if (st->stage_count[code] != 0 && memchr(spec_stages, (int)code, sizeof(spec_stages) - 1) == NULL) {
+			fprintf(out, "stage unexpected 0x%02zx count %" PRIu64 "\n", code, st->stage_count[code]);
+		}
+	}
+
+	print_top(out, st);
+}
+
+static int write_csv(const char *path, const struct stats *st)
+{
+	FILE *fp = fopen(path, "w");
+
+	if (fp == NULL) {
+		perror("fopen");
+		return -1;
+	}
+
+	fputs("second,time,messages\n", fp);
+	for (uint32_t s = 0; s < SECONDS_PER_DAY; s++) {
+		if (st->by_second[s] != 0) {
+			fprintf(fp, "%" PRIu32 ", %02" PRIu32 ":%02" PRIu32 ":%02" PRIu32 ", %" PRIu64 "\n", s, s / 3600, s / 60 % 60, s % 60, st->by_second[s]);
+		}
+	}
+
+	bool bad = ferror(fp);
+
+	if ((fclose(fp) != 0) || bad) {
+		perror("path");
+		return -1;
+	}
+
+	return 0;
+}
+
+/* Every message is counted three times. The three totals must agree. */
+static int check_ledger(const struct stats *st)
+{
+	uint64_t total = total_msgs(st);
+	uint64_t by_loc = 0;
+	uint64_t by_sec = st->ts_out_of_range;
+
+	for (size_t i = 0; i < SECONDS_PER_DAY; i++) {
+		by_sec += st->by_second[i];
+	}
+
+	for (size_t j = 0; j < ITCH_LOCATES; j++) {
+		by_loc += st->by_locate[j];
+	}
+
+	if (by_loc == total && by_sec == total) {
+		return 0;
+	}
+
+	fprintf(stderr, "internal error: ledger totals disagree: by_type %" PRIu64
+            ", by_locate %" PRIu64 ", by_second %" PRIu64 "\n", total, by_loc, by_sec);
+
+	return -1;
 }
 
 int main(int argc, char *argv[])
@@ -168,6 +343,21 @@ int main(int argc, char *argv[])
                     		(double)count / secs, (double)f.pos / 1000000u / secs);
 		}
 		fputc('\n', stderr);
+
+		if (check_ledger(st) != 0) {
+			rec_code = 1;
+		} else {
+			print_report(stdout, st);
+
+			if (argc == 3 && (write_csv(argv[2], st) != 0)) {
+				rec_code = 1;
+			}
+			
+			if (fflush(stdout) != 0 || ferror(stdout)) {
+				perror("stdout");
+				rec_code = 1;
+			}
+		}
 	}
 
 	free(st);
