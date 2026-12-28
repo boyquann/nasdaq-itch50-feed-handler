@@ -210,9 +210,9 @@ static void print_report(FILE *out, const struct stats *st)
 	fprintf(out, "ts_out_of_range %" PRIu64 "\n", st->ts_out_of_range);
 
 	if (st->have_ts) {
-		fputs("first ts: ", out);
+		fputs("first_ts ", out);
 		print_time(out, st->first_ts);
-		fputs("\nlast_ts: ", out);
+		fputs("\nlast_ts ", out);
 		print_time(out, st->last_ts);
 		fputc('\n', out);
 	} else {
@@ -247,7 +247,7 @@ static int write_csv(const char *path, const struct stats *st)
 	fputs("second,time,messages\n", fp);
 	for (uint32_t s = 0; s < SECONDS_PER_DAY; s++) {
 		if (st->by_second[s] != 0) {
-			fprintf(fp, "%" PRIu32 ", %02" PRIu32 ":%02" PRIu32 ":%02" PRIu32 ", %" PRIu64 "\n", s, s / 3600, s / 60 % 60, s % 60, st->by_second[s]);
+			fprintf(fp, "%" PRIu32 ",%02" PRIu32 ":%02" PRIu32 ":%02" PRIu32 ",%" PRIu64 "\n", s, s / 3600, s / 60 % 60, s % 60, st->by_second[s]);
 		}
 	}
 
