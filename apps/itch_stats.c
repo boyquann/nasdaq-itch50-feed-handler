@@ -36,16 +36,31 @@ struct stats {
 
 	uint64_t by_second[SECONDS_PER_DAY]; /* messages per second since midnight */
 	uint64_t ts_out_of_range; /* messages with timestamps at or past 24:00:00 */
+
+	bool have_ts; /* the very first dispatched message's timestamp has been "seen" */
+	uint64_t first_ts; /* first timestamp of the first dispatched message */
+	uint64_t last_ts;  /* timestamp of the most recent one */
+	uint64_t ts_backwards; /* messages earlier than the one before */
 };
 
 /* on_any: execute for every framed message */
 static void note_any(void *ctx, const uint8_t *msg)
 {
 	struct stats *st = ctx;
+	uint64_t ts = itch_hdr_timestamp(msg);
 
-	uint64_t sec = itch_hdr_timestamp(msg) / NS_PER_SECOND;
+	uint64_t sec = ts / NS_PER_SECOND;
 	st->by_type[itch_hdr_type(msg)]++;
 	st->by_locate[itch_hdr_locate(msg)]++;
+
+	if (!st->have_ts) {
+		st->first_ts = ts;
+		st->have_ts = true;
+	} else if (ts < st->last_ts) {
+		st->ts_backwards++;
+	}
+
+	st->last_ts = ts;
 
 	if (sec < SECONDS_PER_DAY) { /* within the day */
 		st->by_second[sec]++;
@@ -193,6 +208,18 @@ static void print_report(FILE *out, const struct stats *st)
 	fprintf(out, "unknown %" PRIu64 "\n", st->unknown);
 	fprintf(out, "bad_len %" PRIu64 "\n", st->bad_len);
 	fprintf(out, "ts_out_of_range %" PRIu64 "\n", st->ts_out_of_range);
+
+	if (st->have_ts) {
+		fputs("first ts: ", out);
+		print_time(out, st->first_ts);
+		fputs("\nlast_ts: ", out);
+		print_time(out, st->last_ts);
+		fputc('\n', out);
+	} else {
+		fputs("first_ts none\nlast_ts none\n", out);
+	}
+
+	fprintf(out, "ts_backwards %" PRIu64 "\n", st->ts_backwards);
 
 	fputs("\n# system events\n", out);
 	for (size_t i = 0; i < sizeof(spec_stages) - 1; i++) {
