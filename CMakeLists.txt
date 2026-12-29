@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 project(itch LANGUAGES C)
 
 enable_testing()
+find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
 
 set(CMAKE_C_STANDARD 17) # use C17
 set(CMAKE_C_STANDARD_REQUIRED ON) # if C17 can't be used, stop and don't fall back silently
@@ -79,15 +80,24 @@ target_link_libraries(
 	itch
 )
 
+set(REF_COMPARE ${CMAKE_SOURCE_DIR}/tests/ref/compare.sh)
+
 add_test(NAME itch_cut_synthetic
 	COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut>)
 
 set(PSX_DATA ${CMAKE_SOURCE_DIR}/data/20191230.PSX_ITCH_50)
+
 if (EXISTS ${PSX_DATA})
 	add_test(NAME itch_cut_realdata 
 		COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut> 
 		${PSX_DATA} ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin 200000)
 	set_tests_properties(itch_cut_realdata PROPERTIES LABELS "data" TIMEOUT 300)
+
+	add_test(NAME ref_compare_psx_day
+		COMMAND bash ${REF_COMPARE} $<TARGET_FILE:itch_stats> ${Python3_EXECUTABLE}
+			${CMAKE_SOURCE_DIR}/ref/decode.py 
+			${PSX_DATA})
+	set_tests_properties(ref_compare_psx_day PROPERTIES LABELS "data" TIMEOUT 600)
 endif()
 
 
@@ -217,3 +227,23 @@ add_test(
 	NAME source
 	COMMAND test_source ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
 )
+
+add_test(
+	NAME ref_compare_fixture
+	COMMAND bash ${REF_COMPARE} $<TARGET_FILE:itch_stats> ${Python3_EXECUTABLE} 
+		${CMAKE_SOURCE_DIR}/ref/decode.py 
+		${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
+)
+
+add_test(
+	NAME ref_compare_detects_difference
+	COMMAND bash ${REF_COMPARE} $<TARGET_FILE:itch_stats> ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/tests/ref/wrong_ref.py
+                 ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
+)
+
+set_tests_properties(
+	ref_compare_detects_difference PROPERTIES PASS_REGULAR_EXPRESSION "MISMATCH: report differs"
+)
+
+
