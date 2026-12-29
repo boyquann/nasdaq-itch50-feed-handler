@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+
+""" Reproduces itch_stats's stdout report so the two can be compared with diff """
 import sys
 import os
 import struct
