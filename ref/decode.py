@@ -5,29 +5,29 @@ import mmap
 
 # Length of each message type 
 ITCH_MSG_LEN = {
-        ord("S") : 12, #System Event
-        ord("R") : 39,
-        ord("H") : 25,
-        ord("Y") : 20,
-        ord("L") : 26,
-        ord("V") : 35,
-        ord("W") : 12,
-        ord("K") : 28,
-        ord("J") : 35,
-        ord("h") : 21,
-        ord("A") : 36,
-        ord("F") : 40,
-        ord("E") : 31,
-        ord("C") : 36,
-        ord("X") : 23,
-        ord("D") : 19,
-        ord("U") : 35,
-        ord("P") : 44,
-        ord("Q") : 40,
-        ord("B") : 19,
-        ord("I") : 50,
-        ord("N") : 20,
-        ord("O") : 48,
+        ord("S") : 12, # System Event
+        ord("R") : 39, # Stock Directory
+        ord("H") : 25, # Stock Trading Action
+        ord("Y") : 20, # Reg SHO Restriction
+        ord("L") : 26, # Market Participant Position
+        ord("V") : 35, # MWCB Decline Level
+        ord("W") : 12, # MWCB Status
+        ord("K") : 28, # IPO Quoting Period Update
+        ord("J") : 35, # LULD Auction Collar
+        ord("h") : 21, # Operational Halt
+        ord("A") : 36, # Add Order
+        ord("F") : 40, # Add Order with MPID
+        ord("E") : 31, # Order Executed
+        ord("C") : 36, # Order Executed with Price
+        ord("X") : 23, # Order Cancel
+        ord("D") : 19, # Order Delete
+        ord("U") : 35, # Order Replace
+        ord("P") : 44, # Trade (non-cross)
+        ord("Q") : 40, # Cross Trade
+        ord("B") : 19, # Broken Trade
+        ord("I") : 50, # NOII
+        ord("N") : 20, # RPII
+        ord("O") : 48, # DLCR Price Discovery
 }
 
 NS_PER_SECOND = 1_000_000_000
@@ -41,18 +41,18 @@ class Stats:
         self.unknown = 0
         self.bad_len = 0
         self.by_locate = [0] * ITCH_LOCATES
-        self.name = {} # Locate Number : Ticker Bytes from R
+        self.name = {} # { Locate Number : Ticker Bytes from R }
         self.by_second = [0] * SECONDS_PER_DAY
         self.ts_out_of_range = 0
         self.first_ts = None
         self.last_ts = None
         self.ts_backwards = 0
-        self.stage_ts = {} # event code : first timestamp
-        self.stage_count = {} # event code : count
+        self.stage_ts = {} # { event code : first timestamp }
+        self.stage_count = {} # { event code : number of messages with event code }
 
 def note(st, buf, m, mtype):
     """Record one well-formed message that starts at offset m of buf"""
-    (locate, ) = struct.unpack_from(">H", buf, m + 1)
+    (locate, ) = struct.unpack_from(">H", buf, m + 1) 
     ts = int.from_bytes(buf[m + 5 : m + 11], "big")
 
     st.by_locate[locate] += 1
