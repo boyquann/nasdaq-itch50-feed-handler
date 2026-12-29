@@ -29,6 +29,7 @@ jobs:
         run: |
           ${{ matrix.compiler }} --version
           cmake --version
+          python3 --version
 
       - name: CMake configurations
         run: |
