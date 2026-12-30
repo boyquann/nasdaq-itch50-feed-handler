@@ -80,6 +80,17 @@ target_link_libraries(
 	itch
 )
 
+add_executable(
+	itch_dump
+	apps/itch_dump.c
+)
+
+target_link_libraries(
+	itch_dump
+	PRIVATE
+	itch
+)
+
 set(REF_COMPARE ${CMAKE_SOURCE_DIR}/tests/ref/compare.sh)
 
 add_test(NAME itch_cut_synthetic
@@ -245,5 +256,7 @@ add_test(
 set_tests_properties(
 	ref_compare_detects_difference PROPERTIES PASS_REGULAR_EXPRESSION "MISMATCH: report differs"
 )
+
+
 
 
