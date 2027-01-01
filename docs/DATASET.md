@@ -10,6 +10,7 @@
 | Raw                              | `20191230.PSX_ITCH_50` (1.2 GB)                                        |
 | MD5sum (gz)                      | `0013c0ef456bdd0bfdb14cccf5a45ba2`                                     |                              
 | MD5sum (raw) for reproducibility | `385f6c64b06abeef47bcea4a26d9be7a`                                     |
+| itch_dump output SHA-256 (1st January 2027)         | ` b6727d2996689ec71cba7802c2d0b8670c080ab22af24c43e170f2179b25ac39  - `| 
 
 ## Headline – NASDAQ TotalView-ITCH 5.0 (2019-12-30)
 | Item             | Value                                                                 |
