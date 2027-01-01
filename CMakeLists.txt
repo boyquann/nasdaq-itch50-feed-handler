@@ -109,7 +109,13 @@ if (EXISTS ${PSX_DATA})
 		COMMAND bash ${REF_COMPARE} $<TARGET_FILE:itch_stats> ${Python3_EXECUTABLE}
 			${CMAKE_SOURCE_DIR}/ref/decode.py 
 			${PSX_DATA})
-	set_tests_properties(ref_compare_psx_day PROPERTIES LABELS "data" TIMEOUT 600)
+	set_tests_properties(ref_compare_psx_day PROPERTIES LABELS "data;ref" TIMEOUT 600)
+
+	add_test(NAME dump_compare_psx_day
+		COMMAND bash ${DUMP_COMPARE} $<TARGET_FILE:itch_dump> ${Python3_EXECUTABLE}
+		${CMAKE_SOURCE_DIR}/ref/decode.py ${PSX_DATA}
+	)
+	set_tests_properties(dump_compare_psx_day PROPERTIES LABELS "data;ref" TIMEOUT 1200)
 endif()
 
 
@@ -246,6 +252,7 @@ add_test(
 		${CMAKE_SOURCE_DIR}/ref/decode.py 
 		${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
 )
+set_tests_properties(ref_compare_fixture PROPERTIES LABELS "ref" TIMEOUT 180)
 
 add_test(
 	NAME ref_compare_detects_difference
@@ -253,10 +260,23 @@ add_test(
                  ${CMAKE_SOURCE_DIR}/tests/ref/wrong_ref.py
                  ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
 )
-
-set_tests_properties(
-	ref_compare_detects_difference PROPERTIES PASS_REGULAR_EXPRESSION "MISMATCH: report differs"
+set_tests_properties(ref_compare_detects_difference PROPERTIES LABELS "ref" PASS_REGULAR_EXPRESSION "MISMATCH: report differs" TIMEOUT 180
 )
+
+add_test(NAME dump_compare_fixture
+         COMMAND bash ${DUMP_COMPARE}
+                 $<TARGET_FILE:itch_dump> ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/ref/decode.py
+                 ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin)
+set_tests_properties(dump_compare_fixture PROPERTIES LABELS "ref" TIMEOUT 180)
+
+add_test(NAME dump_compare_detects_difference
+         COMMAND bash ${DUMP_COMPARE}
+                 $<TARGET_FILE:itch_dump> ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/tests/ref/wrong_ref.py
+                 ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin)
+set_tests_properties(dump_compare_detects_difference PROPERTIES
+	LABELS "ref" PASS_REGULAR_EXPRESSION "MISMATCH: dump differs" TIMEOUT 180)
 
 
 
