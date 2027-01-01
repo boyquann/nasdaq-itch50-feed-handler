@@ -92,6 +92,7 @@ target_link_libraries(
 )
 
 set(REF_COMPARE ${CMAKE_SOURCE_DIR}/tests/ref/compare.sh)
+set(DUMP_COMPARE ${CMAKE_SOURCE_DIR}/tests/ref/compare_dump.sh)
 
 add_test(NAME itch_cut_synthetic
 	COMMAND ${CMAKE_SOURCE_DIR}/tests/itch_cut/run_tests.sh $<TARGET_FILE:itch_cut>)

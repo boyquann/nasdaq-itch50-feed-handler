@@ -24,7 +24,7 @@ static void dump_header(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "%" PRIu64 " %" PRIu8 " locate=%" PRIu16 " track=%" PRIu16 " ts=%" PRIu64, d->offset, itch_hdr_type(msg), itch_hdr_locate(msg), itch_hdr_tracking(msg), itch_hdr_timestamp(msg));
+	fprintf(d->out, "%" PRIu64 " %c" " locate=%" PRIu16 " track=%" PRIu16 " ts=%" PRIu64, d->offset, itch_hdr_type(msg), itch_hdr_locate(msg), itch_hdr_tracking(msg), itch_hdr_timestamp(msg));
 }
 
 /* 'S' */
@@ -32,7 +32,7 @@ static void dump_system(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "event_code=%c", itch_sys_event(msg));
+	fprintf(d->out, " event=%c", itch_sys_event(msg));
 }
 
 /* 'R' */
@@ -48,9 +48,9 @@ static void dump_add(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "ref=%" PRIu64 "side=%" PRIu8 "shares=%" PRIu32, itch_add_ref(msg), itch_add_side(msg), itch_add_shares(msg));
+	fprintf(d->out, " ref=%" PRIu64 " side=%c shares=%" PRIu32, itch_add_ref(msg), itch_add_side(msg), itch_add_shares(msg));
 	put_alpha(d->out, "stock", itch_add_stock(msg), 8);
-	fprintf(d->out, "price=%" PRIu32, itch_add_price(msg));
+	fprintf(d->out, " price=%" PRIu32, itch_add_price(msg));
 
 	if (itch_hdr_type(msg) == 'F') {
 		put_alpha(d->out, "mpid", itch_addf_mpid(msg), 4);
@@ -62,7 +62,7 @@ static void dump_exec(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "ref=%" PRIu64 "shares=%" PRIu32 "match=%" PRIu64, itch_exec_ref(msg), itch_exec_shares(msg), itch_exec_match(msg));
+	fprintf(d->out, " ref=%" PRIu64 " shares=%" PRIu32 " match=%" PRIu64, itch_exec_ref(msg), itch_exec_shares(msg), itch_exec_match(msg));
 }
 
 /* 'C' */
@@ -70,7 +70,7 @@ static void dump_execp(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "ref=%" PRIu64 "shares=%" PRIu32 "match=%" PRIu64 "printable=%c price=%" PRIu32, itch_execp_ref(msg), itch_execp_shares(msg), itch_execp_match(msg), itch_execp_printable(msg), itch_execp_price(msg));
+	fprintf(d->out, " ref=%" PRIu64 " shares=%" PRIu32 " match=%" PRIu64 " printable=%c price=%" PRIu32, itch_execp_ref(msg), itch_execp_shares(msg), itch_execp_match(msg), itch_execp_printable(msg), itch_execp_price(msg));
 }
 
 /* 'X' */
@@ -78,7 +78,7 @@ static void dump_cancel(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "ref=%" PRIu64 "shares=%" PRIu32, itch_cancel_ref(msg), itch_cancel_shares(msg));
+	fprintf(d->out, " ref=%" PRIu64 " shares=%" PRIu32, itch_cancel_ref(msg), itch_cancel_shares(msg));
 }
 
 /* 'D' */
@@ -86,7 +86,7 @@ static void dump_delete(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "ref=%" PRIu64, itch_delete_ref(msg));
+	fprintf(d->out, " ref=%" PRIu64, itch_delete_ref(msg));
 }
 
 /* 'U' */
@@ -94,7 +94,7 @@ static void dump_replace(void *ctx, const uint8_t *msg)
 {
 	struct dump *d = ctx;
 
-	fprintf(d->out, "old_ref=%" PRIu64 "new_ref=%" PRIu64 "shares=%" PRIu32 "price=%" PRIu32, itch_replace_old_ref(msg), itch_replace_new_ref(msg), itch_replace_shares(msg), itch_replace_price(msg));
+	fprintf(d->out, " old_ref=%" PRIu64 " new_ref=%" PRIu64 " shares=%" PRIu32 " price=%" PRIu32, itch_replace_old_ref(msg), itch_replace_new_ref(msg), itch_replace_shares(msg), itch_replace_price(msg));
 
 }
 
