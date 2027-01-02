@@ -246,6 +246,19 @@ add_test(
 	COMMAND test_source ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin
 )
 
+add_executable(
+	test_reader 
+	tests/unit/test_reader.c)
+
+target_link_libraries(
+	test_reader 
+	PRIVATE 
+	itch)
+
+add_test(NAME reader
+         COMMAND test_reader ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin)
+set_tests_properties(reader PROPERTIES TIMEOUT 60)
+
 add_test(
 	NAME ref_compare_fixture
 	COMMAND bash ${REF_COMPARE} $<TARGET_FILE:itch_stats> ${Python3_EXECUTABLE} 
@@ -277,7 +290,4 @@ add_test(NAME dump_compare_detects_difference
                  ${CMAKE_SOURCE_DIR}/tests/fixture/psx200k.bin)
 set_tests_properties(dump_compare_detects_difference PROPERTIES
 	LABELS "ref" PASS_REGULAR_EXPRESSION "MISMATCH: dump differs" TIMEOUT 180)
-
-
-
 
